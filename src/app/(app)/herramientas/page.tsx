@@ -29,7 +29,7 @@ async function Tools() {
     { href: "/herramientas/tests?preset=exercises", title: "Ejercicios", desc: "Ejercicios progresivos con pistas graduadas y solución explicada paso a paso.", icon: PenLine, color: "#7A52FF" },
     { href: "/apuntes", title: "Resúmenes y esquemas", desc: "Elige unos apuntes y genera resumen, esquema, conceptos clave y guía de estudio.", icon: FileText, color: "#10B981" },
     { href: "/escuchar", title: "Clases en audio", desc: "Tus apuntes convertidos en una clase o un podcast a dos voces.", icon: Headphones, color: "#EC4899" },
-    { href: "/planificador", title: "Planificador", desc: "Exámenes, tareas y sesiones de estudio repartidas automáticamente.", icon: CalendarDays, color: "#F59E0B", badge: exams[0] ? `Examen en ${Math.max(0, Math.ceil((exams[0].startsAt.getTime() - Date.now()) / 86400_000))} d` : undefined },
+    { href: "/planificador", title: "Planificador", desc: "Exámenes, tareas y sesiones de estudio repartidas automáticamente.", icon: CalendarDays, color: "#F59E0B", badge: exams[0] ? `Examen: ${Math.max(0, Math.ceil((exams[0].startsAt.getTime() - Date.now()) / 86400_000))} d` : undefined },
     { href: "#videos", title: "Vídeos", desc: "Videolecciones con diapositivas narradas y vídeos recomendados de YouTube.", icon: MonitorPlay, color: "#EF4444" },
   ];
 
@@ -45,7 +45,7 @@ async function Tools() {
             </span>
             <span className="relative mt-4 flex items-center gap-2 text-lg font-extrabold">
               {t.title}
-              {t.badge && <span className="rounded-full bg-coral-100 px-2 py-0.5 text-xs font-bold text-coral-700 dark:bg-coral-500/15 dark:text-coral-300">{t.badge}</span>}
+              {t.badge && <span className="rounded-full bg-coral-100 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-coral-700 dark:bg-coral-500/15 dark:text-coral-300">{t.badge}</span>}
             </span>
             <span className="relative mt-1 text-sm text-fg-muted">{t.desc}</span>
             {t.needsAI && !ai && <span className="relative mt-3 text-xs font-semibold text-fg-subtle">⏳ IA pendiente de integración</span>}
