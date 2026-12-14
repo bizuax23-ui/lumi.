@@ -32,22 +32,25 @@ function ensureLangDir(): string {
 export async function ocrImagesWithTesseract(images: Buffer[]): Promise<{ texts: string[]; confidence: number }> {
   const { createWorker } = await import("tesseract.js");
   const langPath = ensureLangDir();
-  const worker = await createWorker(["spa", "eng"], 1, {
+  const timeout = <T,>(p: Promise<T>, ms: number) =>
+    Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("La lectura de las fotos ha tardado demasiado. Prueba con menos fotos o pega el texto.")), ms))]);
+  const worker = await timeout(createWorker(["spa", "eng"], 1, {
     langPath,
     cachePath: langPath,
     gzip: true,
     logger: () => {},
-  });
+    errorHandler: () => {},
+  }), 60_000);
   try {
     const texts: string[] = [];
     let confSum = 0;
     for (const img of images) {
-      const { data } = await worker.recognize(img);
+      const { data } = await timeout(worker.recognize(img), 90_000);
       texts.push(data.text ?? "");
       confSum += data.confidence ?? 0;
     }
     return { texts, confidence: images.length ? confSum / images.length : 0 };
   } finally {
-    await worker.terminate();
+    await worker.terminate().catch(() => {});
   }
 }

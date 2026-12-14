@@ -44,7 +44,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // SQL migrations are applied at runtime on first DB use (serverless included).
   outputFileTracingIncludes: {
-    "/**": ["./drizzle/**", "./node_modules/@tesseract.js-data/**", "./node_modules/tesseract.js/**", "./node_modules/tesseract.js-core/**"],
+    "/**": ["./drizzle/**", "./node_modules/@tesseract.js-data/**", "./node_modules/tesseract.js/**", "./node_modules/bmp-js/**", "./node_modules/idb-keyval/**", "./node_modules/is-url/**", "./node_modules/node-fetch/**", "./node_modules/whatwg-url/**", "./node_modules/tr46/**", "./node_modules/webidl-conversions/**", "./node_modules/regenerator-runtime/**", "./node_modules/tesseract.js-core/**", "./node_modules/wasm-feature-detect/**", "./node_modules/zlibjs/**"],
   },
   cacheComponents: true,
   partialPrefetching: true,
