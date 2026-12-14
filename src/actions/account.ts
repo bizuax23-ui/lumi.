@@ -53,6 +53,9 @@ const Prefs = z.object({
   voiceRate: z.number().min(0.5).max(2).optional(),
   readableFont: z.boolean().optional(),
   notifications: z.boolean().optional(),
+  dailyReminder: z.boolean().optional(),
+  reminderHour: z.number().int().min(0).max(23).optional(),
+  emailReminders: z.boolean().optional(),
 });
 
 export async function updatePrefsAction(prefs: UserPrefs) {

@@ -4,6 +4,7 @@ import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { BrandDefs } from "@/components/brand/logo";
+import { ServiceWorkerRegister } from "@/components/pwa/pwa";
 
 export const metadata: Metadata = {
   title: {
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="min-h-dvh">
         <BrandDefs />
+        <ServiceWorkerRegister />
         {children}
         <Toaster
           position="top-center"

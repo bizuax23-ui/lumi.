@@ -503,7 +503,7 @@ function BrowserReminders({ events }: { events: PlannerEvent[] }) {
       }
     >
       {perm === "granted"
-        ? "Te avisaré mientras tengas Lumi abierto. Los avisos por correo o push con la app cerrada están pendientes de integración."
+        ? "Te avisaré mientras tengas Lumi abierto. Para recibir avisos con la app cerrada, activa las notificaciones en Ajustes."
         : perm === "denied"
           ? "Has bloqueado las notificaciones. Los recordatorios aparecerán en tu Inicio."
           : "Los recordatorios aparecen en tu Inicio. Activa los avisos del navegador para recibirlos mientras tengas Lumi abierto."}

@@ -89,6 +89,9 @@ El estado de cada integración se ve en **Ajustes → Integraciones**.
 | `OCR_MODE` | `auto` (visión IA si hay clave, si no Tesseract) o `tesseract` | `auto` |
 | `ADMIN_EMAILS` | Emails que reciben rol de moderador/admin al registrarse | — |
 | `SEED_TOKEN` | Habilita `POST /api/admin/seed` | — (ruta desactivada) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Notificaciones push | se generan solas |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Recordatorios por email (Resend) | — |
+| `CRON_SECRET` | Habilita `GET /api/cron/reminders` (hosting serverless) | — |
 
 ## APIs externas
 
@@ -145,11 +148,18 @@ drizzle/            migraciones SQL (incluye políticas RLS)
 tests/              unit (Vitest) y e2e (Playwright)
 ```
 
+## Instalar en el móvil
+
+Lumi es una PWA: una vez desplegada (ver [`docs/DEPLOY.md`](docs/DEPLOY.md)), abre la web en el
+móvil y elige **Instalar aplicación** (Android) o **Compartir → Añadir a pantalla de inicio**
+(iPhone). Tiene icono propio, pantalla completa, página sin conexión y notificaciones push
+(recordatorios de exámenes, sesiones y repaso diario, activables en Ajustes).
+
 ## Limitaciones conocidas
 
-- Los recordatorios del planificador se muestran en Inicio y como notificación del navegador
-  mientras Lumi está abierto; los avisos por email o push con la app cerrada están pendientes de
-  integración (requieren un proveedor de email/push y una tarea programada).
+- Los recordatorios por email necesitan `RESEND_API_KEY`; sin él llegan como notificación push y
+  en Inicio. En Vercel, los recordatorios con la app cerrada requieren llamar a
+  `/api/cron/reminders` periódicamente (ver DEPLOY).
 - El límite de peticiones es en memoria por instancia; con varias instancias conviene moverlo a
   Redis/Upstash.
 - Sin IA, el tutor no explica: muestra los fragmentos de tus apuntes relacionados con la pregunta

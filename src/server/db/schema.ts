@@ -370,6 +370,7 @@ export const studyEvents = pgTable(
     allDay: boolean("all_day").notNull().default(false),
     done: boolean("done").notNull().default(false),
     remindAt: ts("remind_at"),
+    remindedAt: ts("reminded_at"),
     documentId: uuid("document_id").references(() => documents.id, { onDelete: "set null" }),
     parentId: uuid("parent_id"), // sessions generated for an exam
     createdAt: ts("created_at").notNull().defaultNow(),
@@ -528,3 +529,30 @@ export type StudyEventRow = typeof studyEvents.$inferSelect;
 export type AudioTrackRow = typeof audioTracks.$inferSelect;
 export type VideoLessonRow = typeof videoLessons.$inferSelect;
 export type MasteryRow = typeof conceptMastery.$inferSelect;
+
+/* ── Notifications & app settings ────────────────────────────────────────── */
+
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    userAgent: text("user_agent").notNull().default(""),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("push_endpoint_idx").on(t.endpoint), index("push_user_idx").on(t.userId)],
+);
+
+/** Server-side key/value settings (e.g. generated VAPID keys). Never exposed to clients. */
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").$type<Record<string, unknown>>().notNull(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export type PushSubscriptionRow = typeof pushSubscriptions.$inferSelect;

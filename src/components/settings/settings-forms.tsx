@@ -299,3 +299,68 @@ function DeleteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
     </Dialog>
   );
 }
+
+export function ReminderPrefs({ initial, emailReady }: { initial: UserPrefs; emailReady: boolean }) {
+  const [daily, setDaily] = React.useState(initial.dailyReminder ?? false);
+  const [hour, setHour] = React.useState(initial.reminderHour ?? 18);
+  const [email, setEmail] = React.useState(initial.emailReminders ?? false);
+  const save = async (p: UserPrefs) => {
+    const r = await updatePrefsAction(p);
+    if ("error" in r) toast.error(r.error);
+    else toast.success("Guardado");
+  };
+  return (
+    <div className="space-y-3">
+      <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line p-3">
+        <input
+          type="checkbox"
+          checked={daily}
+          onChange={(e) => {
+            setDaily(e.target.checked);
+            void save({ dailyReminder: e.target.checked, reminderHour: hour });
+          }}
+          className="size-4 accent-brand-600"
+        />
+        <span className="flex-1">
+          <span className="font-bold">Recordatorio diario de estudio</span>
+          <span className="block text-sm text-fg-muted">Solo si tienes repaso pendiente o aún no has estudiado ese día.</span>
+        </span>
+        <Select
+          value={hour}
+          disabled={!daily}
+          onChange={(e) => {
+            const h = Number(e.target.value);
+            setHour(h);
+            void save({ reminderHour: h });
+          }}
+          className="w-28"
+          aria-label="Hora del recordatorio"
+        >
+          {Array.from({ length: 24 }, (_, h) => (
+            <option key={h} value={h}>
+              {String(h).padStart(2, "0")}:00
+            </option>
+          ))}
+        </Select>
+      </label>
+      <label className={cn("flex items-center gap-3 rounded-2xl border border-line p-3", emailReady ? "cursor-pointer" : "opacity-60")}>
+        <input
+          type="checkbox"
+          checked={email}
+          disabled={!emailReady}
+          onChange={(e) => {
+            setEmail(e.target.checked);
+            void save({ emailReminders: e.target.checked });
+          }}
+          className="size-4 accent-brand-600"
+        />
+        <span>
+          <span className="font-bold">También por email</span>
+          <span className="block text-sm text-fg-muted">
+            {emailReady ? "Recibe los recordatorios del planificador en tu correo." : "Pendiente de integración: el servidor no tiene proveedor de email (RESEND_API_KEY)."}
+          </span>
+        </span>
+      </label>
+    </div>
+  );
+}

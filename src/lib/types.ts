@@ -7,6 +7,12 @@ export type UserPrefs = {
   voiceName?: string;
   readableFont?: boolean;
   notifications?: boolean;
+  /** Daily push/email nudge at `reminderHour` (local time) when there is pending review. */
+  dailyReminder?: boolean;
+  reminderHour?: number;
+  emailReminders?: boolean;
+  /** Server-managed: last day (YYYY-MM-DD) the daily reminder was sent. */
+  lastDailyReminder?: string;
 };
 
 export type MaterialKind =

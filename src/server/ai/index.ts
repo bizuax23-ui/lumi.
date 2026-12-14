@@ -6,11 +6,14 @@ import { AIError, type AIProvider } from "./provider";
 export * from "./provider";
 
 let instance: AIProvider | null = null;
+let instanceKey = "";
 
 /** The configured AI provider, or null when no provider is configured (features show "pendiente"). */
 export function getAI(): AIProvider | null {
   if (!aiConfigured()) return null;
-  if (!instance) {
+  const key = `${env.anthropicApiKey}|${env.aiModel}|${env.aiModelFast}`;
+  if (!instance || key !== instanceKey) {
+    instanceKey = key;
     // Add new providers here (e.g. an OpenAI or Gemini adapter implementing AIProvider).
     instance = new AnthropicProvider(env.anthropicApiKey, env.aiModel, env.aiModelFast);
   }

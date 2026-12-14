@@ -6,42 +6,116 @@ function str(name: string, fallback = ""): string {
   return v === undefined || v.trim() === "" ? fallback : v.trim();
 }
 
+/**
+ * Server configuration. Values are read from process.env on every access (getters), so keys saved
+ * from the desktop app's settings take effect without a restart.
+ */
 export const env = {
-  appUrl: str("APP_URL", "http://localhost:3000"),
+  get appUrl() {
+    return str("APP_URL", "http://localhost:3000");
+  },
   isProd: process.env.NODE_ENV === "production",
+  /** Local installation started by the Lumi launcher (single machine, owner manages keys from the UI). */
+  get desktop() {
+    return process.env.LUMI_DESKTOP === "1";
+  },
 
-  databaseUrl: str("DATABASE_URL"),
-  pgliteDir: path.resolve(str("PGLITE_DIR", ".data/pglite")),
+  get databaseUrl() {
+    return str("DATABASE_URL");
+  },
+  get pgliteDir() {
+    return path.resolve(str("PGLITE_DIR", ".data/pglite"));
+  },
 
-  supabaseUrl: str("SUPABASE_URL"),
-  supabaseServiceRoleKey: str("SUPABASE_SERVICE_ROLE_KEY"),
-  supabaseBucket: str("SUPABASE_STORAGE_BUCKET", "lumi-documents"),
-  localStorageDir: path.resolve(str("LOCAL_STORAGE_DIR", ".data/uploads")),
+  get supabaseUrl() {
+    return str("SUPABASE_URL");
+  },
+  get supabaseServiceRoleKey() {
+    return str("SUPABASE_SERVICE_ROLE_KEY");
+  },
+  get supabaseBucket() {
+    return str("SUPABASE_STORAGE_BUCKET", "lumi-documents");
+  },
+  get localStorageDir() {
+    return path.resolve(str("LOCAL_STORAGE_DIR", ".data/uploads"));
+  },
 
-  aiProvider: str("AI_PROVIDER", "anthropic") as "anthropic" | "none",
-  anthropicApiKey: str("ANTHROPIC_API_KEY"),
-  aiModel: str("AI_MODEL", "claude-opus-5-5"),
-  aiModelFast: str("AI_MODEL_FAST", str("AI_MODEL", "claude-opus-5-5")),
+  get aiProvider() {
+    return str("AI_PROVIDER", "anthropic") as "anthropic" | "none";
+  },
+  get anthropicApiKey() {
+    return str("ANTHROPIC_API_KEY");
+  },
+  get aiModel() {
+    return str("AI_MODEL", "claude-opus-5-5");
+  },
+  get aiModelFast() {
+    return str("AI_MODEL_FAST", str("AI_MODEL", "claude-opus-5-5"));
+  },
 
-  ttsProvider: str("TTS_PROVIDER", "browser") as "openai" | "elevenlabs" | "browser",
-  openaiApiKey: str("OPENAI_API_KEY"),
-  openaiTtsModel: str("OPENAI_TTS_MODEL", "gpt-4o-mini-tts"),
-  openaiVoiceA: str("OPENAI_TTS_VOICE_A", "nova"),
-  openaiVoiceB: str("OPENAI_TTS_VOICE_B", "onyx"),
-  elevenlabsApiKey: str("ELEVENLABS_API_KEY"),
-  elevenlabsVoiceA: str("ELEVENLABS_VOICE_A"),
-  elevenlabsVoiceB: str("ELEVENLABS_VOICE_B"),
-  elevenlabsModel: str("ELEVENLABS_MODEL", "eleven_multilingual_v2"),
+  get ttsProvider() {
+    return str("TTS_PROVIDER", "browser") as "openai" | "elevenlabs" | "browser";
+  },
+  get openaiApiKey() {
+    return str("OPENAI_API_KEY");
+  },
+  get openaiTtsModel() {
+    return str("OPENAI_TTS_MODEL", "gpt-4o-mini-tts");
+  },
+  get openaiVoiceA() {
+    return str("OPENAI_TTS_VOICE_A", "nova");
+  },
+  get openaiVoiceB() {
+    return str("OPENAI_TTS_VOICE_B", "onyx");
+  },
+  get elevenlabsApiKey() {
+    return str("ELEVENLABS_API_KEY");
+  },
+  get elevenlabsVoiceA() {
+    return str("ELEVENLABS_VOICE_A");
+  },
+  get elevenlabsVoiceB() {
+    return str("ELEVENLABS_VOICE_B");
+  },
+  get elevenlabsModel() {
+    return str("ELEVENLABS_MODEL", "eleven_multilingual_v2");
+  },
 
-  youtubeApiKey: str("YOUTUBE_API_KEY"),
-  ocrMode: str("OCR_MODE", "auto") as "auto" | "tesseract",
+  get youtubeApiKey() {
+    return str("YOUTUBE_API_KEY");
+  },
+  get ocrMode() {
+    return str("OCR_MODE", "auto") as "auto" | "tesseract";
+  },
 
-  seedToken: str("SEED_TOKEN"),
+  get resendApiKey() {
+    return str("RESEND_API_KEY");
+  },
+  get emailFrom() {
+    return str("EMAIL_FROM");
+  },
+  get vapidPublicKey() {
+    return str("VAPID_PUBLIC_KEY");
+  },
+  get vapidPrivateKey() {
+    return str("VAPID_PRIVATE_KEY");
+  },
+  get vapidSubject() {
+    return str("VAPID_SUBJECT", "mailto:soporte@lumi.invalid");
+  },
+  get cronSecret() {
+    return str("CRON_SECRET");
+  },
+  get seedToken() {
+    return str("SEED_TOKEN");
+  },
 
-  adminEmails: str("ADMIN_EMAILS")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean),
+  get adminEmails() {
+    return str("ADMIN_EMAILS")
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+  },
 };
 
 export type IntegrationState = {
@@ -66,6 +140,10 @@ export function serverTtsConfigured(): boolean {
 
 export function storageDriver(): "supabase" | "local" {
   return env.supabaseUrl && env.supabaseServiceRoleKey ? "supabase" : "local";
+}
+
+export function emailConfigured(): boolean {
+  return env.resendApiKey.length > 0 && env.emailFrom.length > 0;
 }
 
 export function databaseDriver(): "postgres" | "pglite" {
@@ -142,6 +220,24 @@ export function integrationStatus(): IntegrationState[] {
         ? "Búsqueda y filtrado de vídeos educativos por tema."
         : "Sin clave: se ofrecen enlaces de búsqueda en YouTube, sin resultados inventados.",
       envVars: ["YOUTUBE_API_KEY"],
+    },
+    {
+      key: "push",
+      name: "Notificaciones push",
+      configured: true,
+      provider: "Web Push (VAPID)",
+      detail: "Recordatorios en el móvil y el ordenador aunque Lumi esté cerrado. Las claves VAPID se generan solas la primera vez.",
+      envVars: ["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"],
+    },
+    {
+      key: "email",
+      name: "Recordatorios por email",
+      configured: emailConfigured(),
+      provider: emailConfigured() ? "Resend" : "Pendiente de integración",
+      detail: emailConfigured()
+        ? "Los recordatorios del planificador también se envían por correo a quien lo active."
+        : "Sin proveedor de email: los recordatorios llegan como notificación push y en Inicio.",
+      envVars: ["RESEND_API_KEY", "EMAIL_FROM"],
     },
     {
       key: "video",

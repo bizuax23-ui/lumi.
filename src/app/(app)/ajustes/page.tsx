@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { CheckCircle2, CircleDashed, Plug, Shield, SlidersHorizontal, User } from "lucide-react";
+import { Bell, CheckCircle2, CircleDashed, Plug, Shield, SlidersHorizontal, Smartphone, User } from "lucide-react";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/server/auth/session";
 import { getDb, schema } from "@/server/db";
-import { integrationStatus } from "@/server/env";
+import { emailConfigured, integrationStatus } from "@/server/env";
 import { PageHeader, PageSkeleton } from "@/components/shell/page";
 import { SectionHeader } from "@/components/ui/primitives";
-import { PrefsForm, ProfileForm, SecurityForms } from "@/components/settings/settings-forms";
+import { PrefsForm, ProfileForm, ReminderPrefs, SecurityForms } from "@/components/settings/settings-forms";
+import { InstallAppButton, PushToggle } from "@/components/pwa/pwa";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
@@ -40,6 +41,19 @@ async function Settings() {
       <section className="card p-5 sm:p-6">
         <SectionHeader title="Preferencias de aprendizaje" icon={<SlidersHorizontal className="size-5 text-sky-500" />} />
         <PrefsForm initial={user.prefs} />
+      </section>
+
+      <section className="card p-5 sm:p-6">
+        <SectionHeader title="Notificaciones y recordatorios" icon={<Bell className="size-5 text-coral-500" />} subtitle="Avisos de exámenes, tareas y sesiones del planificador, aunque Lumi esté cerrado." />
+        <div className="space-y-4">
+          <PushToggle />
+          <ReminderPrefs initial={user.prefs} emailReady={emailConfigured()} />
+        </div>
+      </section>
+
+      <section className="card p-5 sm:p-6">
+        <SectionHeader title="Instalar la app" icon={<Smartphone className="size-5 text-brand-500" />} subtitle="Lumi se instala en el móvil o el ordenador como una app: icono propio, pantalla completa y notificaciones." />
+        <InstallAppButton />
       </section>
 
       <section className="card p-5 sm:p-6">

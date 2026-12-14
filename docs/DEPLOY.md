@@ -47,7 +47,25 @@ Supabase no puede leer ni escribir nada.
    de hasta 300 s; en el plan Hobby Vercel las limita a 60 s. Para documentos grandes y generación
    completa se recomienda el plan Pro (o «Fluid compute»).
 
-## 3. Después del primer despliegue
+## 3. Instalar Lumi en el móvil
+
+Lumi es una app web instalable (PWA): no pasa por la App Store ni Google Play.
+
+- **Android (Chrome):** abre `https://tu-dominio` → menú ⋮ → **Instalar aplicación** (o el aviso
+  «Instalar Lumi»). Aparece con su icono, a pantalla completa.
+- **iPhone/iPad (Safari, iOS 16.4+):** abre la web → botón **Compartir** → **Añadir a pantalla de
+  inicio**. Abre Lumi desde el icono.
+- **Notificaciones:** dentro de la app, **Ajustes → Notificaciones → Activar** (en iPhone solo
+  funciona con la app ya añadida a la pantalla de inicio).
+
+### Recordatorios con la app cerrada
+
+Define `CRON_SECRET` en Vercel y programa una llamada cada 5–15 minutos a
+`https://tu-dominio/api/cron/reminders` con la cabecera `Authorization: Bearer <CRON_SECRET>`
+(gratis con <https://cron-job.org>; en Vercel Pro también con Vercel Cron). En un servidor propio
+(`npm start`, Docker) no hace falta: Lumi los envía solo cada minuto.
+
+## 4. Después del primer despliegue
 
 - Regístrate con uno de los emails de `ADMIN_EMAILS` para tener acceso a **Moderación**.
 - Opcional: publica el contenido de ejemplo:
@@ -59,7 +77,7 @@ Supabase no puede leer ni escribir nada.
   y después elimina `SEED_TOKEN` de las variables para desactivar la ruta.
 - Comprueba **Ajustes → Integraciones**: muestra qué servicios están conectados.
 
-## 4. Claves de servicios externos
+## 5. Claves de servicios externos
 
 | Servicio | Dónde se obtiene | Variable |
 |---|---|---|
@@ -68,7 +86,7 @@ Supabase no puede leer ni escribir nada.
 | ElevenLabs (voz) | <https://elevenlabs.io> → Profile → API key; IDs de voz en Voice Library | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_A/B` + `TTS_PROVIDER=elevenlabs` |
 | YouTube Data API v3 | Google Cloud Console → APIs & Services → habilitar «YouTube Data API v3» → Credentials → API key (restríngela a esa API) | `YOUTUBE_API_KEY` |
 
-## 5. Checklist de producción
+## 6. Checklist de producción
 
 - [ ] `npm run typecheck && npm run lint && npm test` en verde.
 - [ ] Migraciones aplicadas (`npm run db:migrate`).
