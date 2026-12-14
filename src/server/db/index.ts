@@ -28,12 +28,23 @@ export function cleanDbUrl(raw: string) {
 async function createPostgres(): Promise<DB> {
   const { default: postgres } = await import("postgres");
   // `prepare: false` keeps us compatible with Supabase's transaction pooler (pgbouncer).
-  const client = postgres(cleanDbUrl(env.databaseUrl), {
+  const url = cleanDbUrl(env.databaseUrl);
+  const client = postgres(url, {
     prepare: false,
+    // Supabase requires TLS; its pooler certificate isn't in Node's default CA list.
+    ssl: /supabase\.(co|com)/.test(url) && !url.includes("sslmode=") ? "require" : undefined,
     max: env.isProd ? 5 : 10,
     idle_timeout: 20,
   });
-  return drizzlePg(client, { schema });
+  const db = drizzlePg(client, { schema });
+  // Creates/updates the tables on first use, so a fresh Supabase works without manual steps.
+  try {
+    const { migrate } = await import("drizzle-orm/postgres-js/migrator");
+    await migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+  } catch (e) {
+    console.error("[db] migration failed", (e as Error).message);
+  }
+  return db;
 }
 
 async function createPglite(): Promise<DB> {

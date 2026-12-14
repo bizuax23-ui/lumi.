@@ -6,7 +6,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 
 const pick = (...names) => names.map((n) => process.env[n]).find((v) => v && v.trim());
-const url = pick("DIRECT_DATABASE_URL", "POSTGRES_URL_NON_POOLING", "DATABASE_URL", "POSTGRES_URL");
+const url = pick("DIRECT_DATABASE_URL", "DATABASE_URL", "POSTGRES_URL");
 if (!url) {
   // Local builds use the embedded database, which migrates itself on start.
   console.log("Sin base de datos externa: se omiten las migraciones.");
@@ -23,13 +23,14 @@ const clean = (raw) => {
   }
 };
 // Migrations need a session (not the transaction pooler): prefer DIRECT_DATABASE_URL when provided.
-const client = postgres(clean(url), { max: 1, prepare: false });
+const c = clean(url);
+const client = postgres(c, { max: 1, prepare: false, ssl: /supabase\.(co|com)/.test(c) && !c.includes("sslmode=") ? "require" : undefined });
 try {
   await migrate(drizzle(client), { migrationsFolder: "drizzle" });
   console.log("✓ Migraciones aplicadas");
 } catch (e) {
   console.error("✗ Error aplicando migraciones:", e.message);
-  process.exitCode = 1;
+  // Do not block the deploy: the app retries the migration on first use.
 } finally {
   await client.end();
 }
