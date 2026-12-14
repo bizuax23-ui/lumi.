@@ -391,3 +391,18 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Compact markdown (quiz options, inline explanations) */
+.prose-compact {
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.prose-compact > * + * {
+  margin-top: 0.5em;
+}
+.prose-compact p {
+  margin: 0;
+}
+.prose-compact .katex-display {
+  margin: 0.4em 0;
+}
