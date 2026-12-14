@@ -76,7 +76,7 @@ export async function listDecks(userId: string) {
       documentId: schema.decks.documentId,
       updatedAt: schema.decks.updatedAt,
       total: count(schema.cards.id),
-      due: sql<number>`count(*) filter (where ${schema.cards.due} <= ${now} and ${schema.cards.state} <> 0)`.mapWith(Number),
+      due: sql<number>`count(*) filter (where ${schema.cards.due} <= ${now.toISOString()} and ${schema.cards.state} <> 0)`.mapWith(Number),
       fresh: sql<number>`count(*) filter (where ${schema.cards.state} = 0)`.mapWith(Number),
       mastered: sql<number>`count(*) filter (where ${schema.cards.stability} >= 21)`.mapWith(Number),
     })
