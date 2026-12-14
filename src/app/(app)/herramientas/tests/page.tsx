@@ -11,16 +11,18 @@ import { SectionHeader } from "@/components/ui/primitives";
 
 export const metadata: Metadata = { title: "Exámenes y ejercicios" };
 
-async function Tests({ searchParams }: { searchParams: Promise<{ doc?: string }> }) {
+async function Tests({ searchParams }: { searchParams: Promise<{ doc?: string; preset?: string }> }) {
   const user = await requireUser();
-  const { doc } = await searchParams;
+  const { doc, preset } = await searchParams;
   const [docs, quizzes] = await Promise.all([listMyDocuments(user.id, 100), listQuizzes(user.id, { limit: 20 })]);
   const last = await lastAttempts(user.id, quizzes.map((q) => q.id));
   return (
     <>
       <PageHeader eyebrow="Herramientas" title="Exámenes y ejercicios" subtitle="Tests con corrección inmediata, ejercicios con pistas graduadas y simulacros cronometrados. Lumi detecta tus errores y adapta las preguntas." />
       <QuizGenerator
-        key={doc}
+        key={`${doc}-${preset}`}
+        preset={preset === "exercises" || preset === "exam" ? preset : "practice"}
+        documentId={doc}
         documents={docs.filter((d) => d.status === "ready").map((d) => ({ id: d.id, title: d.title, subject: d.subject }))}
         defaultSubject={user.subjects?.[0] ?? "otros"}
         aiReady={aiConfigured()}
@@ -35,7 +37,7 @@ async function Tests({ searchParams }: { searchParams: Promise<{ doc?: string }>
   );
 }
 
-export default function TestsPage(props: { searchParams: Promise<{ doc?: string }> }) {
+export default function TestsPage(props: { searchParams: Promise<{ doc?: string; preset?: string }> }) {
   return (
     <Suspense fallback={<PageSkeleton />}>
       <Tests searchParams={props.searchParams} />

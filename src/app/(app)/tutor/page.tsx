@@ -26,8 +26,8 @@ async function TutorHome({ searchParams }: { searchParams: Promise<{ doc?: strin
   return (
     <div className="mx-auto max-w-4xl">
       <section className="relative mb-8 overflow-hidden rounded-[32px] bg-gradient-to-br from-brand-50 via-surface to-sky-50 p-6 sm:p-10 dark:from-brand-500/10 dark:via-surface dark:to-sky-500/5">
-        <div className="pointer-events-none absolute -top-10 -right-10 hidden opacity-90 sm:block">
-          <Mascot size={180} />
+        <div className="pointer-events-none absolute top-6 right-6 hidden animate-float md:block">
+          <Mascot size={112} />
         </div>
         <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-600 dark:text-brand-300">
           <Sparkles className="size-4" /> Tu profesor particular, 24/7

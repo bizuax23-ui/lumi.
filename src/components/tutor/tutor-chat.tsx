@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Markdown } from "@/components/ui/markdown";
 import { Notice } from "@/components/ui/primitives";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Dialog, DialogContent } from "@/components/ui/overlays";
-import { LogoMark } from "@/components/brand/logo";
+import { Mascot } from "@/components/brand/logo";
 import { useAudioPlayer } from "@/components/audio/player-provider";
 import { answerTutorQuizAction, deleteConversationAction, renameConversationAction, setConversationDocumentsAction } from "@/actions/tutor";
 import { cn } from "@/lib/utils";
@@ -314,8 +314,8 @@ export function TutorChat({
           )}
           {messages.length === 0 && (
             <div className="py-6 text-center">
-              <div className="mx-auto mb-4 grid size-20 animate-float place-items-center rounded-[28px] bg-brand-gradient shadow-pop">
-                <LogoMark size={48} className="[&_*]:fill-white" />
+              <div className="mx-auto mb-4 w-fit animate-float">
+                <Mascot size={96} />
               </div>
               <h2 className="font-display text-2xl font-extrabold">Hola, {userName.split(" ")[0]}. ¿Qué quieres entender?</h2>
               <p className="mx-auto mt-1 max-w-md text-fg-muted">
@@ -355,7 +355,7 @@ export function TutorChat({
             ) : (
               <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
                 <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-brand-gradient shadow-sm">
-                  <LogoMark size={20} className="[&_*]:fill-white" />
+                  <Sparkles className="size-4 text-white" />
                 </div>
                 <div className="min-w-0 flex-1">
                   {m.pending && !m.content ? (

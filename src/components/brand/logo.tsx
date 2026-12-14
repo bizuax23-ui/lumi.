@@ -1,28 +1,22 @@
 import { cn } from "@/lib/utils";
 
 export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
+  // The gradient is painted with CSS (not an SVG <linearGradient>): several marks can be on the page
+  // at once, some inside display:none containers, which breaks shared SVG gradient ids.
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 40 40"
-      className={cn("shrink-0", className)}
+    <span
+      className={cn("inline-grid shrink-0 place-items-center", className)}
+      style={{ width: size, height: size, borderRadius: size * 0.3, background: "linear-gradient(135deg,#9A7BFF 0%,#6638F5 55%,#4522AD 100%)" }}
       aria-hidden
     >
-      <defs>
-        <linearGradient id="lumi-mark" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#9A7BFF" />
-          <stop offset="0.55" stopColor="#6638F5" />
-          <stop offset="1" stopColor="#4522AD" />
-        </linearGradient>
-      </defs>
-      <rect width="40" height="40" rx="12" fill="url(#lumi-mark)" />
-      <path
-        d="M20 8.5c.9 5.6 3.9 8.6 9.5 9.5-5.6.9-8.6 3.9-9.5 9.5-.9-5.6-3.9-8.6-9.5-9.5 5.6-.9 8.6-3.9 9.5-9.5Z"
-        fill="#fff"
-      />
-      <circle cx="29.5" cy="29" r="3.2" fill="#FFCF33" />
-    </svg>
+      <svg width={size} height={size} viewBox="0 0 40 40">
+        <path
+          d="M20 8.5c.9 5.6 3.9 8.6 9.5 9.5-5.6.9-8.6 3.9-9.5 9.5-.9-5.6-3.9-8.6-9.5-9.5 5.6-.9 8.6-3.9 9.5-9.5Z"
+          fill="#fff"
+        />
+        <circle cx="29.5" cy="29" r="3.2" fill="#FFCF33" />
+      </svg>
+    </span>
   );
 }
 
@@ -34,6 +28,28 @@ export function Logo({ className, size = 34 }: { className?: string; size?: numb
         lumi
       </span>
     </span>
+  );
+}
+
+/**
+ * Shared SVG paint servers, rendered once in the root layout (never inside display:none, which would
+ * break every url(#id) reference to them).
+ */
+export function BrandDefs() {
+  return (
+    <svg width="0" height="0" aria-hidden focusable="false" style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}>
+      <defs>
+        <radialGradient id="lumi-body" cx="35%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#B9A2FF" />
+          <stop offset="0.5" stopColor="#7A52FF" />
+          <stop offset="1" stopColor="#4F2BD0" />
+        </radialGradient>
+        <radialGradient id="lumi-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#FFCF33" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#FFCF33" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+    </svg>
   );
 }
 
@@ -49,18 +65,7 @@ export function Mascot({
 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" className={className} aria-hidden>
-      <defs>
-        <radialGradient id={`lumi-body-${mood}`} cx="35%" cy="30%" r="75%">
-          <stop offset="0" stopColor="#B9A2FF" />
-          <stop offset="0.5" stopColor="#7A52FF" />
-          <stop offset="1" stopColor="#4F2BD0" />
-        </radialGradient>
-        <radialGradient id={`lumi-glow-${mood}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#FFCF33" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#FFCF33" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="60" cy="64" r="54" fill={`url(#lumi-glow-${mood})`} />
+      <circle cx="60" cy="64" r="54" fill="url(#lumi-glow)" />
       {/* antenna spark */}
       <path d="M60 30 C 60 20, 66 14, 72 12" stroke="#6638F5" strokeWidth="3.5" fill="none" strokeLinecap="round" />
       <path
@@ -68,7 +73,7 @@ export function Mascot({
         fill="#FFCF33"
       />
       {/* body */}
-      <circle cx="60" cy="68" r="38" fill={`url(#lumi-body-${mood})`} />
+      <circle cx="60" cy="68" r="38" fill="url(#lumi-body)" />
       <ellipse cx="46" cy="52" rx="10" ry="6" fill="#fff" opacity="0.25" transform="rotate(-25 46 52)" />
       {/* cheeks */}
       <circle cx="38" cy="78" r="5.5" fill="#FF6FB5" opacity="0.55" />

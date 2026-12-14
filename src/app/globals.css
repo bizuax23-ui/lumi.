@@ -406,3 +406,15 @@
 .prose-compact .katex-display {
   margin: 0.4em 0;
 }
+
+/* Easy-reading mode (Ajustes → Modo lectura fácil) */
+html.readable body {
+  font-size: 1.08rem;
+  letter-spacing: 0.015em;
+  word-spacing: 0.06em;
+}
+html.readable .prose-lumi,
+html.readable p,
+html.readable li {
+  line-height: 1.85;
+}

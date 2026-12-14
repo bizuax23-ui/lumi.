@@ -29,7 +29,9 @@ export function QuizGenerator({
   defaultSubject = "otros",
   aiReady,
   compact,
+  preset = "practice",
 }: {
+  preset?: Kind;
   documentId?: string;
   documents?: { id: string; title: string; subject: string }[];
   defaultSubject?: string;
@@ -37,11 +39,11 @@ export function QuizGenerator({
   compact?: boolean;
 }) {
   const router = useRouter();
-  const [kind, setKind] = React.useState<Kind>("practice");
-  const [types, setTypes] = React.useState<QuestionType[]>(PRESETS.practice.types);
-  const [count, setCount] = React.useState(8);
+  const [kind, setKind] = React.useState<Kind>(preset);
+  const [types, setTypes] = React.useState<QuestionType[]>(aiReady ? PRESETS[preset].types : ["mcq", "truefalse", "short"]);
+  const [count, setCount] = React.useState(PRESETS[preset].count);
   const [difficulty, setDifficulty] = React.useState(3);
-  const [time, setTime] = React.useState<number | null>(null);
+  const [time, setTime] = React.useState<number | null>(PRESETS[preset].time);
   const [docId, setDocId] = React.useState(documentId ?? "");
   const [topic, setTopic] = React.useState("");
   const [subject, setSubject] = React.useState(defaultSubject);

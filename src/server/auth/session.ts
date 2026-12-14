@@ -12,7 +12,7 @@ import type { User } from "@/server/db/schema";
 export const SESSION_COOKIE = "lumi_session";
 const SESSION_DAYS = 30;
 
-function hashToken(token: string) {
+export function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 

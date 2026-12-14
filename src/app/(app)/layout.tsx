@@ -30,6 +30,16 @@ async function TopbarUser() {
   );
 }
 
+function NavSkeleton() {
+  return (
+    <div className="space-y-2 px-1">
+      {Array.from({ length: 9 }).map((_, i) => (
+        <Skeleton key={i} className="h-10 rounded-xl" />
+      ))}
+    </div>
+  );
+}
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AudioPlayerProvider>
@@ -42,7 +52,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Upload className="size-4" /> Subir apuntes
         </Link>
         <div className="scrollbar-none mt-6 flex-1 overflow-y-auto">
-          <SidebarNav />
+          <Suspense fallback={<NavSkeleton />}>
+            <SidebarNav />
+          </Suspense>
         </div>
         <div className="mt-4 border-t border-line pt-3">
           <Suspense fallback={<Skeleton className="h-14 rounded-2xl" />}>
@@ -58,7 +70,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Link href="/inicio" className="lg:hidden" aria-label="Lumi, inicio">
               <Logo size={30} />
             </Link>
-            <SearchBox className="hidden flex-1 md:block md:max-w-xl" />
+            <Suspense fallback={<div className="hidden h-11 flex-1 rounded-full border border-line bg-surface md:block md:max-w-xl" />}>
+              <SearchBox className="hidden flex-1 md:block md:max-w-xl" />
+            </Suspense>
             <div className="ml-auto flex items-center gap-2">
               <Link
                 href="/buscar"
@@ -84,7 +98,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       <MiniPlayer />
-      <BottomNav />
+      <Suspense fallback={null}>
+        <BottomNav />
+      </Suspense>
     </AudioPlayerProvider>
   );
 }

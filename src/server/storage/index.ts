@@ -8,6 +8,8 @@ export interface StorageProvider {
   put(key: string, data: Buffer, contentType: string): Promise<void>;
   get(key: string): Promise<Buffer>;
   remove(keys: string[]): Promise<void>;
+  /** Deletes every object under a folder (used for account deletion). */
+  removePrefix(prefix: string): Promise<void>;
   /** Direct browser upload target (Supabase only). */
   createUploadTarget?(key: string): Promise<{ url: string; token: string }>;
 }
@@ -35,6 +37,9 @@ class LocalStorage implements StorageProvider {
   }
   async remove(keys: string[]) {
     await Promise.all(keys.map((k) => fs.rm(this.resolve(k), { force: true })));
+  }
+  async removePrefix(prefix: string) {
+    await fs.rm(this.resolve(prefix.replace(/\/+$/, "")), { recursive: true, force: true });
   }
 }
 
@@ -80,6 +85,23 @@ class SupabaseStorage implements StorageProvider {
     keys.forEach(assertKey);
     const c = await this.client();
     await c.storage.from(env.supabaseBucket).remove(keys);
+  }
+  async removePrefix(prefix: string) {
+    assertKey(prefix);
+    const c = await this.client();
+    const bucket = c.storage.from(env.supabaseBucket);
+    const walk = async (dir: string): Promise<string[]> => {
+      const { data } = await bucket.list(dir, { limit: 1000 });
+      const out: string[] = [];
+      for (const item of data ?? []) {
+        const full = `${dir}/${item.name}`;
+        if (item.id) out.push(full);
+        else out.push(...(await walk(full)));
+      }
+      return out;
+    };
+    const keys = await walk(prefix.replace(/\/+$/, ""));
+    for (let i = 0; i < keys.length; i += 500) await bucket.remove(keys.slice(i, i + 500));
   }
   async createUploadTarget(key: string) {
     assertKey(key);
