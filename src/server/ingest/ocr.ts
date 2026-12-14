@@ -1,0 +1,46 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+
+/** Tesseract language data ships in npm packages; copy it to a writable dir tesseract can read from. */
+function ensureLangDir(): string {
+  const dir = path.join(os.tmpdir(), "lumi-tessdata");
+  fs.mkdirSync(dir, { recursive: true });
+  for (const lang of ["spa", "eng"]) {
+    const target = path.join(dir, `${lang}.traineddata.gz`);
+    if (fs.existsSync(target)) continue;
+    const pkgDir = path.dirname(require.resolve(`@tesseract.js-data/${lang}/package.json`));
+    fs.copyFileSync(path.join(pkgDir, "4.0.0_best_int", `${lang}.traineddata.gz`), target);
+  }
+  return dir;
+}
+
+/**
+ * OCR printed text in images with Tesseract (runs locally, no external service).
+ * Handwriting recognition is poor: the AI vision path is preferred when configured.
+ */
+export async function ocrImagesWithTesseract(images: Buffer[]): Promise<{ texts: string[]; confidence: number }> {
+  const { createWorker } = await import("tesseract.js");
+  const langPath = ensureLangDir();
+  const worker = await createWorker(["spa", "eng"], 1, {
+    langPath,
+    cachePath: langPath,
+    gzip: true,
+    logger: () => {},
+  });
+  try {
+    const texts: string[] = [];
+    let confSum = 0;
+    for (const img of images) {
+      const { data } = await worker.recognize(img);
+      texts.push(data.text ?? "");
+      confSum += data.confidence ?? 0;
+    }
+    return { texts, confidence: images.length ? confSum / images.length : 0 };
+  } finally {
+    await worker.terminate();
+  }
+}
