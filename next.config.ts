@@ -3,7 +3,8 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV !== "production";
 const supabaseOrigin = (() => {
   try {
-    return process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : "";
+    const u = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+    return u ? new URL(u).origin : "";
   } catch {
     return "";
   }

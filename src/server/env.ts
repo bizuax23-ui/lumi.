@@ -12,7 +12,9 @@ function str(name: string, fallback = ""): string {
  */
 export const env = {
   get appUrl() {
-    return str("APP_URL", "http://localhost:3000");
+    // On Vercel the production domain is known automatically.
+    const vercel = str("VERCEL_PROJECT_PRODUCTION_URL");
+    return str("APP_URL", vercel ? `https://${vercel}` : "http://localhost:3000");
   },
   isProd: process.env.NODE_ENV === "production",
   /** Local installation started by the Lumi launcher (single machine, owner manages keys from the UI). */
@@ -20,15 +22,16 @@ export const env = {
     return process.env.LUMI_DESKTOP === "1";
   },
 
+  /** DATABASE_URL, or POSTGRES_URL as set automatically by Vercel's Supabase integration. */
   get databaseUrl() {
-    return str("DATABASE_URL");
+    return str("DATABASE_URL", str("POSTGRES_URL"));
   },
   get pgliteDir() {
     return path.resolve(str("PGLITE_DIR", ".data/pglite"));
   },
 
   get supabaseUrl() {
-    return str("SUPABASE_URL");
+    return str("SUPABASE_URL", str("NEXT_PUBLIC_SUPABASE_URL"));
   },
   get supabaseServiceRoleKey() {
     return str("SUPABASE_SERVICE_ROLE_KEY");

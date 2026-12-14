@@ -56,7 +56,7 @@ export async function dispatchReminders(now = new Date()) {
     .where(
       and(
         sql`(${schema.users.prefs}->>'dailyReminder')::boolean is true`,
-        sql`coalesce((${schema.users.prefs}->>'reminderHour')::int, 18) = ${hour}`,
+        sql`coalesce((${schema.users.prefs}->>'reminderHour')::int, 18) <= ${hour}`,
         sql`coalesce(${schema.users.prefs}->>'lastDailyReminder', '') <> ${day}`,
       ),
     )

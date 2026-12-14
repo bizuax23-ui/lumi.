@@ -13,10 +13,22 @@ const state: DbState = g.__lumiDb ?? (g.__lumiDb = { promise: null });
 
 const MIGRATIONS_DIR = path.join(process.cwd(), "drizzle");
 
+/** Keeps only `sslmode` from the query string (integrations may add params Postgres doesn't accept). */
+export function cleanDbUrl(raw: string) {
+  try {
+    const u = new URL(raw);
+    const ssl = u.searchParams.get("sslmode");
+    u.search = ssl ? `?sslmode=${ssl}` : "";
+    return u.toString();
+  } catch {
+    return raw;
+  }
+}
+
 async function createPostgres(): Promise<DB> {
   const { default: postgres } = await import("postgres");
   // `prepare: false` keeps us compatible with Supabase's transaction pooler (pgbouncer).
-  const client = postgres(env.databaseUrl, {
+  const client = postgres(cleanDbUrl(env.databaseUrl), {
     prepare: false,
     max: env.isProd ? 5 : 10,
     idle_timeout: 20,
