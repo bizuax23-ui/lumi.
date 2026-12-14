@@ -6,7 +6,7 @@ import type { DocumentRow } from "@/server/db/schema";
 import { getStorage } from "@/server/storage";
 import { getAI, engineLabel } from "@/server/ai";
 import { env } from "@/server/env";
-import { ACCEPTED, chunkPages, cleanText, extractByKind, paginate, type DocKind, type ExtractedPage } from "@/server/ingest/extract";
+import { ACCEPTED, chunkPages, cleanText, extractByKind, paginate, sniffMatches, type DocKind, type ExtractedPage } from "@/server/ingest/extract";
 import { ocrImagesWithTesseract } from "@/server/ingest/ocr";
 import { analyzeDocument, type LocalAnalysis } from "@/server/nlp/analyze";
 import { contentHash, minhash } from "@/server/moderation/similarity";
@@ -124,7 +124,12 @@ export async function processDocument(docId: string, userId: string): Promise<Pr
   try {
     const storage = getStorage();
     const keys = (doc.storageKey ?? "").split(",").filter(Boolean);
-    const buffers = await Promise.all(keys.map((k) => storage.get(k)));
+    const buffers = await Promise.all(keys.map((k) => storage.get(k))).catch(() => {
+      throw new Error("No se encontró el archivo subido. Vuelve a subirlo.");
+    });
+    // Files uploaded straight to storage are verified here (magic bytes must match the declared type).
+    if (buffers.some((b) => b.length === 0 || !sniffMatches(b, doc.mimeType)))
+      throw new Error("El contenido del archivo no coincide con su formato.");
     const kind = doc.kind as DocKind;
     let result = await extractByKind(kind, buffers[0]);
     let pages = result.pages;

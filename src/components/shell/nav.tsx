@@ -91,7 +91,7 @@ const BOTTOM = [
 export function BottomNav() {
   const pathname = usePathname();
   // Full-screen study views hide the tab bar.
-  if (/^\/(tutor\/.+|herramientas\/(flashcards|examenes)\/.+\/(repasar|hacer)|videos\/.+)/.test(pathname)) return null;
+  if (/^\/(tutor\/.+|practicar\/.+|repaso\/[^/]+\/estudiar|videos\/.+)/.test(pathname)) return null;
   return (
     <nav
       className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/90 backdrop-blur-xl lg:hidden"

@@ -65,10 +65,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   );
 });
 
+type BtnOpts = { variant?: keyof typeof variants; size?: keyof typeof sizes; className?: string };
+
+/** Button styles for links: buttonClasses("soft", "sm") or buttonClasses({ variant: "soft", size: "sm" }). */
 export function buttonClasses(
-  variant: keyof typeof variants = "primary",
+  variant: keyof typeof variants | BtnOpts = "primary",
   size: keyof typeof sizes = "md",
   className?: string,
 ) {
+  if (typeof variant === "object") return cn(base, variants[variant.variant ?? "primary"], sizes[variant.size ?? "md"], variant.className);
   return cn(base, variants[variant], sizes[size], className);
 }

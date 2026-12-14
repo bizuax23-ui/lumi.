@@ -44,9 +44,11 @@ export type QuizQuestion = {
 
 export type QuizAnswer = {
   questionId: string;
-  value: string | number | boolean | null;
+  choice?: number | null; // mcq
+  bool?: boolean | null; // truefalse
+  text?: string; // short / essay / problem
   hintsUsed?: number;
-  work?: string;
+  selfScore?: number; // self-assessment (0..1) when open answers can't be auto-graded
 };
 
 export type QuizResult = {
