@@ -27,7 +27,7 @@ await page.click("text=Continuar");
 await page.click("text=Con ejemplos");
 await page.click("text=¡Empezar a aprender!");
 await page.waitForURL("**/inicio", { timeout: 30000 });
-await page.waitForSelector("text=Hola, Lucía");
+await page.waitForSelector("text=/(Buenos días|Buenas tardes|Buenas noches), Lucía/");
 if (shots) await page.screenshot({ path: `${shots}/home-desktop.png` });
 console.log("OK signup+onboarding", email);
 console.log(JSON.stringify({ email, errors }, null, 1));

@@ -122,6 +122,36 @@ export async function studyQueue(deckId: string, newLimit = 15) {
   return [...due, ...fresh];
 }
 
+/**
+ * Interleaved review across every deck: due cards are dealt round-robin by deck (so subjects
+ * alternate instead of coming in blocks), most overdue first within each deck, then a few new cards.
+ */
+export async function mixedQueue(userId: string, limit = 80, newLimit = 10) {
+  const db = await getDb();
+  const now = new Date();
+  const rows = await db
+    .select({ card: schema.cards })
+    .from(schema.cards)
+    .innerJoin(schema.decks, eq(schema.decks.id, schema.cards.deckId))
+    .where(and(eq(schema.decks.ownerId, userId), lte(schema.cards.due, now), sql`${schema.cards.state} <> 0`))
+    .orderBy(asc(schema.cards.due))
+    .limit(400);
+  const byDeck = new Map<string, CardRow[]>();
+  for (const { card } of rows) byDeck.set(card.deckId, [...(byDeck.get(card.deckId) ?? []), card]);
+  const lanes = [...byDeck.values()];
+  const out: CardRow[] = [];
+  for (let i = 0; out.length < limit && lanes.some((l) => l.length > i); i++)
+    for (const lane of lanes) if (lane[i] && out.length < limit) out.push(lane[i]);
+  const fresh = await db
+    .select({ card: schema.cards })
+    .from(schema.cards)
+    .innerJoin(schema.decks, eq(schema.decks.id, schema.cards.deckId))
+    .where(and(eq(schema.decks.ownerId, userId), eq(schema.cards.state, 0)))
+    .orderBy(asc(schema.cards.ord))
+    .limit(newLimit);
+  return [...out, ...fresh.map((f) => f.card)];
+}
+
 export async function totalDue(userId: string) {
   const db = await getDb();
   const [r] = await db

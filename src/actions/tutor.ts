@@ -10,6 +10,7 @@ import { getReadableDocument } from "@/server/services/documents";
 import { updateMastery } from "@/server/services/mastery";
 import { recordEvent } from "@/server/services/events";
 import type { TutorMode } from "@/lib/types";
+import { extractTutorQuizzes, tutorQuizKey } from "@/lib/tutor-quiz";
 
 const uuid = z.string().uuid();
 
@@ -23,9 +24,13 @@ export async function createConversationAction(opts: { documentId?: string | nul
   return { id };
 }
 
-export async function answerTutorQuizAction(messageId: string, quizKey: string, choice: number, correct: boolean, concept: string) {
+/**
+ * Records the answer to a comprehension question embedded in a tutor message. Correctness is computed
+ * here from the stored message (never trusted from the client), and each question counts once.
+ */
+export async function answerTutorQuizAction(messageId: string, quizKey: string, choice: number) {
   const user = await requireUser();
-  if (!uuid.safeParse(messageId).success) return { error: "No válido." };
+  if (!uuid.safeParse(messageId).success || !Number.isInteger(choice)) return { error: "No válido." };
   const db = await getDb();
   const [row] = await db
     .select({ msg: schema.messages, conv: schema.conversations })
@@ -33,14 +38,18 @@ export async function answerTutorQuizAction(messageId: string, quizKey: string, 
     .innerJoin(schema.conversations, eq(schema.conversations.id, schema.messages.conversationId))
     .where(and(eq(schema.messages.id, messageId), eq(schema.conversations.userId, user.id)))
     .limit(1);
-  if (!row) return { error: "Mensaje no encontrado." };
-  if (row.msg.meta.quizAnswered?.[quizKey]) return { ok: true };
+  if (!row || row.msg.role !== "assistant") return { error: "Mensaje no encontrado." };
+  const quiz = extractTutorQuizzes(row.msg.content).find((q) => tutorQuizKey(q.question) === quizKey);
+  if (!quiz || choice < 0 || choice >= quiz.options.length) return { error: "Pregunta no encontrada." };
+  if (row.msg.meta.quizAnswered?.[quizKey]) return { ok: true, correct: row.msg.meta.quizAnswered[quizKey].correct };
+  const correct = choice === quiz.correct;
+  const concept = quiz.concept ?? "";
   const meta = { ...row.msg.meta, quizAnswered: { ...(row.msg.meta.quizAnswered ?? {}), [quizKey]: { choice, correct } } };
   await db.update(schema.messages).set({ meta }).where(eq(schema.messages.id, messageId));
   if (concept.trim())
     await updateMastery(user.id, { label: concept, subject: row.conv.subject || "otros", correct, documentId: row.conv.documentIds[0] ?? null });
   await recordEvent(user.id, "quiz_answer", { subject: row.conv.subject, correct, detail: { conversationId: row.conv.id } });
-  return { ok: true };
+  return { ok: true, correct };
 }
 
 export async function setConversationDocumentsAction(conversationId: string, documentIds: string[]) {
@@ -65,6 +74,7 @@ export async function setConversationDocumentsAction(conversationId: string, doc
 
 export async function renameConversationAction(conversationId: string, title: string) {
   const user = await requireUser();
+  if (!uuid.safeParse(conversationId).success) return { error: "No válido." };
   const db = await getDb();
   await db
     .update(schema.conversations)

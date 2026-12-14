@@ -11,7 +11,8 @@ const SOFT = ["gilipollas", "imbecil", "idiota", "subnormal", "mierda", "puta", 
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]{2,}/;
 const PHONE = /(?:\+34[\s-]?)?(?<!\d)[6-9]\d{2}[\s-]?\d{3}[\s-]?\d{3}(?!\d)/;
 const DNI = /(?<![\w])\d{8}[\s-]?[A-HJ-NP-TV-Z](?![\w])/i;
-const URL_SPAM = /(https?:\/\/\S+[\s\S]*){6,}/;
+const LINK_RE = /https?:\/\/\S+/g;
+const MAX_LINKS = 4;
 
 export function checkText(text: string): { block: boolean; reasons: string[] } {
   const t = ` ${normalizeText(text).replace(/[^\p{L}\p{N}@.+\- ]/gu, " ").replace(/\s+/g, " ")} `;
@@ -25,6 +26,6 @@ export function checkText(text: string): { block: boolean; reasons: string[] } {
     }
   if (!block && SOFT.some((w) => t.includes(` ${w} `))) reasons.push("posible lenguaje ofensivo");
   if (EMAIL.test(text) || PHONE.test(text) || DNI.test(text)) reasons.push("puede contener datos personales (email, teléfono o DNI)");
-  if (URL_SPAM.test(text)) reasons.push("demasiados enlaces (posible spam)");
+  if ((text.match(LINK_RE) ?? []).length >= MAX_LINKS) reasons.push("demasiados enlaces (posible spam)");
   return { block, reasons };
 }

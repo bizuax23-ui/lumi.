@@ -79,6 +79,9 @@ step("tutor conversation (local fragments, honestly labeled)");
 
 await page.goto(base + "/tutor");
 await page.waitForSelector("text=Conversaciones recientes");
+// Library: seeded sample notes (if SEED_TOKEN was used) are searchable
+await page.goto(base + "/biblioteca?q=mitocondria");
+await page.waitForTimeout(500);
 await shot("tutor-home");
 step("tutor home");
 

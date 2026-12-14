@@ -197,7 +197,7 @@ export function TutorChat({
 
   const answerQuiz = async (msgId: string, key: string, choice: number, correct: boolean, concept: string, q: { question: string; options: string[]; correct: number }) => {
     setMessages((m) => m.map((x) => (x.id === msgId ? { ...x, meta: { ...x.meta, quizAnswered: { ...(x.meta?.quizAnswered ?? {}), [key]: { choice, correct } } } } : x)));
-    const r = await answerTutorQuizAction(msgId, key, choice, correct, concept);
+    const r = await answerTutorQuizAction(msgId, key, choice);
     if ("error" in r && r.error) toast.error(r.error);
     if (!correct) {
       // Ask the tutor to diagnose the error right away (it sees the answer in the history).

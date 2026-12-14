@@ -34,8 +34,8 @@ async function Review() {
           <p className="font-display text-5xl font-extrabold">{due}</p>
           <p className="opacity-90">tarjetas por repasar{fresh ? ` · ${fresh} nuevas` : ""}</p>
           {firstDue ? (
-            <Link href={`/repaso/${firstDue.id}/estudiar`} className="relative mt-5 inline-flex h-11 items-center gap-2 rounded-2xl bg-white px-5 font-bold text-brand-700 shadow-lg transition-transform hover:scale-[1.02]">
-              <Play className="size-4 fill-current" /> Empezar repaso
+            <Link href="/repaso/todo/estudiar" className="relative mt-5 inline-flex h-11 items-center gap-2 rounded-2xl bg-white px-5 font-bold text-brand-700 shadow-lg transition-transform hover:scale-[1.02]">
+              <Play className="size-4 fill-current" /> Empezar repaso mezclado
             </Link>
           ) : (
             <p className="relative mt-5 text-sm opacity-90">¡Todo al día! 🎉 Crea un mazo desde tus apuntes para empezar.</p>

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/server/db";
 import type { QuizRow } from "@/server/db/schema";
@@ -57,6 +57,29 @@ const TYPE_NAMES: Record<QuestionType, string> = {
 
 const POINTS: Record<QuestionType, number> = { mcq: 1, truefalse: 1, short: 1, essay: 3, problem: 3 };
 
+/**
+ * Adaptive difficulty: with ≥ 8 recent answers in the subject, ≥ 80 % accuracy raises the level one
+ * step and < 50 % lowers it one step (desirable difficulty: challenging but achievable).
+ */
+export function adaptDifficulty(requested: number, recent: { answered: number; correct: number }) {
+  if (recent.answered < 8) return requested;
+  const acc = recent.correct / recent.answered;
+  if (acc >= 0.8) return Math.min(5, requested + 1);
+  if (acc < 0.5) return Math.max(1, requested - 1);
+  return requested;
+}
+
+async function recentAccuracy(userId: string, subject: string) {
+  const db = await getDb();
+  const rows = await db
+    .select({ correct: schema.learningEvents.correct })
+    .from(schema.learningEvents)
+    .where(and(eq(schema.learningEvents.userId, userId), eq(schema.learningEvents.subject, subject), sql`${schema.learningEvents.correct} is not null`))
+    .orderBy(desc(schema.learningEvents.createdAt))
+    .limit(30);
+  return { answered: rows.length, correct: rows.filter((r) => r.correct).length };
+}
+
 export async function generateQuiz(user: SessionUser, cfg: QuizConfig): Promise<string> {
   const db = await getDb();
   const doc = cfg.documentId ? await getReadableDocument(cfg.documentId, user.id) : null;
@@ -67,6 +90,8 @@ export async function generateQuiz(user: SessionUser, cfg: QuizConfig): Promise<
   let questions: QuizQuestion[];
   let title: string;
   let source: "ai" | "local";
+
+  if (cfg.focusWeak) cfg = { ...cfg, difficulty: adaptDifficulty(cfg.difficulty, await recentAccuracy(user.id, subject)) };
 
   if (ai) {
     const weak = cfg.focusWeak ? await weakConcepts(user.id, 8, subject) : [];

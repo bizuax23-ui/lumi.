@@ -18,6 +18,9 @@ import type {
   StudyGuideContent,
 } from "@/lib/material-schemas";
 
+
+const Mermaid = React.lazy(() => import("@/components/ui/mermaid-block"));
+
 export type LocalAnalysisView = {
   language: string;
   wordCount: number;
@@ -307,7 +310,6 @@ export function toMermaidMindmap(root: OutlineNode) {
 export function ConceptMap({ tree, links, onCite }: { tree: OutlineNode; links?: OutlineContent["links"]; onCite: CiteFn }) {
   const [view, setView] = React.useState<"cards" | "diagram">("cards");
   const branches = tree.children ?? [];
-  const Mermaid = React.useMemo(() => React.lazy(() => import("@/components/ui/mermaid-block")), []);
   if (!branches.length) return <p className="text-sm text-fg-muted">No se ha detectado una estructura de apartados en el documento.</p>;
   return (
     <div className="space-y-4">

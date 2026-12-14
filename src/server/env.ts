@@ -36,6 +36,8 @@ export const env = {
   youtubeApiKey: str("YOUTUBE_API_KEY"),
   ocrMode: str("OCR_MODE", "auto") as "auto" | "tesseract",
 
+  seedToken: str("SEED_TOKEN"),
+
   adminEmails: str("ADMIN_EMAILS")
     .split(",")
     .map((e) => e.trim().toLowerCase())

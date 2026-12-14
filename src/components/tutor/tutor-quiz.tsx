@@ -3,24 +3,11 @@ import * as React from "react";
 import { Check, X, HelpCircle } from "lucide-react";
 import { Markdown } from "@/components/ui/markdown";
 import { cn } from "@/lib/utils";
+import { parseTutorQuiz, tutorQuizKey, type TutorQuizData } from "@/lib/tutor-quiz";
 
-type Q = { question: string; options: string[]; correct: number; explanation?: string; concept?: string };
-
-function parse(code: string): Q | null {
-  try {
-    const q = JSON.parse(code) as Q;
-    if (!q.question || !Array.isArray(q.options) || q.options.length < 2 || typeof q.correct !== "number") return null;
-    return q;
-  } catch {
-    return null;
-  }
-}
-
-function hashKey(s: string) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
-  return `q${(h >>> 0).toString(36)}`;
-}
+type Q = TutorQuizData;
+const parse = parseTutorQuiz;
+const hashKey = tutorQuizKey;
 
 /** Interactive check-for-understanding question embedded in a tutor answer. */
 export function TutorQuiz({

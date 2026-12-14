@@ -86,7 +86,7 @@ async function Hero({ user }: { user: SessionUser }) {
           <p className="mt-2 max-w-md text-white/85">{message}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             {due > 0 ? (
-              <Link href="/repaso" className="inline-flex h-11 items-center gap-2 rounded-2xl bg-white px-5 font-bold text-brand-700 shadow-lg transition-transform hover:scale-[1.02] active:scale-95">
+              <Link href="/repaso/todo/estudiar" className="inline-flex h-11 items-center gap-2 rounded-2xl bg-white px-5 font-bold text-brand-700 shadow-lg transition-transform hover:scale-[1.02] active:scale-95">
                 <Layers className="size-4" /> Repasar ahora
               </Link>
             ) : (

@@ -81,7 +81,7 @@ export function StudySession({ deckId, title, cards }: { deckId: string; title: 
           Lumi te avisará cuando toque volver a verlas.
         </p>
         <div className="mt-6 flex justify-center gap-2">
-          <Link href={`/repaso/${deckId}`} className={buttonClasses("secondary")}>
+          <Link href={deckId === "todo" ? "/repaso" : `/repaso/${deckId}`} className={buttonClasses("secondary")}>
             Ver mazo
           </Link>
           <Link href="/repaso" className={buttonClasses("gradient")}>
@@ -94,7 +94,7 @@ export function StudySession({ deckId, title, cards }: { deckId: string; title: 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <div className="flex items-center gap-3">
-        <Link href={`/repaso/${deckId}`} className="grid size-10 place-items-center rounded-xl hover:bg-surface-2" aria-label="Salir">
+        <Link href={deckId === "todo" ? "/repaso" : `/repaso/${deckId}`} className="grid size-10 place-items-center rounded-xl hover:bg-surface-2" aria-label="Salir">
           <ChevronLeft className="size-5" />
         </Link>
         <div className="min-w-0 flex-1">

@@ -131,7 +131,7 @@ export async function processDocument(docId: string, userId: string): Promise<Pr
     if (buffers.some((b) => b.length === 0 || !sniffMatches(b, doc.mimeType)))
       throw new Error("El contenido del archivo no coincide con su formato.");
     const kind = doc.kind as DocKind;
-    let result = await extractByKind(kind, buffers[0]);
+    const result = await extractByKind(kind, buffers[0]);
     let pages = result.pages;
     let method = result.method;
     const warnings = [...result.warnings];
