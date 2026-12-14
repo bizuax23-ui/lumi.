@@ -12,8 +12,15 @@ function ensureLangDir(): string {
   for (const lang of ["spa", "eng"]) {
     const target = path.join(dir, `${lang}.traineddata.gz`);
     if (fs.existsSync(target)) continue;
-    const pkgDir = path.dirname(require.resolve(`@tesseract.js-data/${lang}/package.json`));
-    fs.copyFileSync(path.join(pkgDir, "4.0.0_best_int", `${lang}.traineddata.gz`), target);
+    // In bundled server builds require.resolve can return a module id, so look the file up on disk.
+    const candidates = [path.join(process.cwd(), "node_modules", "@tesseract.js-data", lang)];
+    try {
+      const r = require.resolve(`@tesseract.js-data/${lang}/package.json`);
+      if (typeof r === "string") candidates.push(path.dirname(r));
+    } catch {}
+    const src = candidates.map((d) => path.join(d, "4.0.0_best_int", `${lang}.traineddata.gz`)).find((f) => fs.existsSync(f));
+    if (!src) throw new Error("No se encontraron los datos del lector de texto (OCR).");
+    fs.copyFileSync(src, target);
   }
   return dir;
 }
