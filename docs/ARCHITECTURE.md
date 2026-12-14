@@ -62,14 +62,18 @@ src/
     env.ts                  Variables de entorno + estado de integraciones
     db/                     Esquema Drizzle, conexión (Postgres | PGlite), migraciones
     auth/                   Contraseñas (scrypt), sesiones en BD, usuario actual, rate limit
+    http/                   Utilidades de Route Handlers (guardas de sesión, errores de IA)
     storage/                Adaptadores local | Supabase
-    ai/                     AIProvider, adaptador Anthropic, prompts pedagógicos, esquemas
-    ingest/                 Extracción PDF/DOCX/PPTX/imagen/texto, OCR, troceado por páginas
+    ai/                     AIProvider, adaptador Anthropic, prompts pedagógicos
+    ingest/                 Extracción PDF/DOCX/PPTX/imagen/texto, OCR
     nlp/                    Motor local sin IA: frases, palabras clave, resumen extractivo,
                             definiciones, esquema por encabezados
-    learning/               FSRS, BKT, plan de estudio, rachas
-    tts/ videos/ moderation/
-    services/               Lógica de dominio usada por acciones y rutas
+    tts/                    OpenAI / ElevenLabs
+    moderation/             Filtro de texto local y MinHash (plagio)
+    seed/                   Apuntes de ejemplo del «Equipo Lumi»
+    services/               Lógica de dominio: documents, materials, tutor, quizzes,
+                            flashcards (FSRS), mastery (BKT), planner, audio, video, library,
+                            events (XP, rachas)
   actions/                  Server Actions por dominio
   components/               UI kit + componentes de producto
   lib/                      Utilidades compartidas cliente/servidor
@@ -111,11 +115,16 @@ src/
 
 - **FSRS** programa cada flashcard (Otra vez / Difícil / Bien / Fácil).
 - **BKT** estima P(dominio) por concepto a partir de quizzes, exámenes, ejercicios y flashcards.
-- **Repaso inteligente** intercala tarjetas vencidas de varias asignaturas con preguntas de los
-  conceptos más débiles.
-- **Dificultad progresiva**: el generador de ejercicios sube o baja un nivel según los aciertos.
-- **Plan de estudio**: reparte sesiones hasta la fecha del examen con intervalos crecientes y
-  prioriza conceptos con menor dominio.
+- **Repaso mezclado** (`/repaso/todo/estudiar`): reparte las tarjetas vencidas de todos los mazos
+  por turnos (práctica intercalada: las asignaturas se alternan en lugar de ir en bloques).
+- **Conceptos débiles**: los tests con «priorizar lo que fallo» y el tutor reciben los conceptos con
+  menor dominio y sus errores frecuentes.
+- **Dificultad adaptativa**: con ≥ 8 respuestas recientes en la asignatura, ≥ 80 % de aciertos sube
+  un nivel la dificultad pedida y < 50 % la baja (`adaptDifficulty`). Los ejercicios son además
+  progresivos dentro de cada serie.
+- **Plan de estudio**: al crear un examen se generan sesiones hacia atrás con intervalos que se
+  acortan al acercarse la fecha (comprensión → recuerdo activo → práctica mezclada → simulacro) e
+  incluyen los conceptos con menor dominio de la asignatura.
 
 ## 7. Seguridad y privacidad
 
@@ -124,6 +133,11 @@ src/
 - Autorización en cada Server Action / Route Handler (nunca solo en la UI). `proxy.ts` solo hace
   comprobaciones optimistas de redirección.
 - Rate limiting en login, registro, tutor y generación.
+- Las respuestas a las preguntas del tutor se corrigen en el servidor a partir del mensaje guardado
+  (el cliente solo envía la opción elegida) y cada pregunta cuenta una vez.
+- Cabeceras: CSP (`default-src 'self'`, sin `object-src`, `frame-ancestors 'self'`), HSTS en
+  producción, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
+- El Markdown de la IA se renderiza sin HTML crudo; Mermaid con `securityLevel: "strict"`.
 - Documentos privados por defecto; publicar exige confirmación de autoría. Archivos servidos solo
   tras comprobar permisos (bucket privado / ruta autenticada).
 - Moderación: filtro de lenguaje, detección de datos personales, detección de plagio (MinHash
@@ -132,4 +146,4 @@ src/
 
 ## 8. Despliegue
 
-Ver `README.md` → «Despliegue en Vercel + Supabase» y `.env.example`.
+Ver [`DEPLOY.md`](DEPLOY.md), el README y `.env.example`.

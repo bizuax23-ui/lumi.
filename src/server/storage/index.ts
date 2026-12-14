@@ -114,6 +114,8 @@ class SupabaseStorage implements StorageProvider {
 
 let instance: StorageProvider | null = null;
 export function getStorage(): StorageProvider {
+  if (storageDriver() === "local" && process.env.VERCEL)
+    throw new Error("En Vercel configura SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY: el disco del servidor no es persistente.");
   if (!instance) instance = storageDriver() === "supabase" ? new SupabaseStorage() : new LocalStorage();
   return instance;
 }

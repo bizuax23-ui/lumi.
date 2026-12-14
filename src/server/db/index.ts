@@ -39,6 +39,9 @@ async function createPglite(): Promise<DB> {
 
 /** Lazily connect. Never runs at build time because every caller is behind a request. */
 export function getDb(): Promise<DB> {
+  if (!env.databaseUrl && process.env.VERCEL)
+    // Serverless filesystems are ephemeral: an embedded database would silently lose every write.
+    throw new Error("DATABASE_URL es obligatoria en Vercel (usa la cadena de conexión de Supabase).");
   if (!state.promise) {
     state.promise = (env.databaseUrl ? createPostgres() : createPglite()).catch((err) => {
       state.promise = null;
