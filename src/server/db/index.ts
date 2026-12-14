@@ -1,0 +1,51 @@
+import "server-only";
+import fs from "node:fs";
+import path from "node:path";
+import { drizzle as drizzlePg, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import * as schema from "./schema";
+import { env } from "@/server/env";
+
+export type DB = PostgresJsDatabase<typeof schema>;
+
+type DbState = { promise: Promise<DB> | null };
+const g = globalThis as unknown as { __lumiDb?: DbState };
+const state: DbState = g.__lumiDb ?? (g.__lumiDb = { promise: null });
+
+const MIGRATIONS_DIR = path.join(process.cwd(), "drizzle");
+
+async function createPostgres(): Promise<DB> {
+  const { default: postgres } = await import("postgres");
+  // `prepare: false` keeps us compatible with Supabase's transaction pooler (pgbouncer).
+  const client = postgres(env.databaseUrl, {
+    prepare: false,
+    max: env.isProd ? 5 : 10,
+    idle_timeout: 20,
+  });
+  return drizzlePg(client, { schema });
+}
+
+async function createPglite(): Promise<DB> {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { drizzle } = await import("drizzle-orm/pglite");
+  const { migrate } = await import("drizzle-orm/pglite/migrator");
+  fs.mkdirSync(env.pgliteDir, { recursive: true });
+  const client = new PGlite(env.pgliteDir);
+  const db = drizzle(client, { schema });
+  // Development convenience: apply pending migrations automatically.
+  await migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+  // The query builder API is identical across drivers; expose a single DB type.
+  return db as unknown as DB;
+}
+
+/** Lazily connect. Never runs at build time because every caller is behind a request. */
+export function getDb(): Promise<DB> {
+  if (!state.promise) {
+    state.promise = (env.databaseUrl ? createPostgres() : createPglite()).catch((err) => {
+      state.promise = null;
+      throw err;
+    });
+  }
+  return state.promise;
+}
+
+export { schema };
